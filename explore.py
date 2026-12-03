@@ -3,7 +3,7 @@ import requests
 # Getting the data from Hypixel's API
 url = "https://api.hypixel.net/skyblock/bazaar"
 response = requests.get(url)
-# print(response.status_code)
+print(response.status_code)
 
 data = response.json()
 # print(data.keys())
@@ -65,3 +65,7 @@ print(products["ENCHANTMENT_BUG_BLENDER_1"]["sell_summary"][:5])
 
 
 # one thing to note we need to know how often are orders coming up
+
+for product_id in products:
+    if not products[product_id]["sell_summary"]:
+        print(product_id)
