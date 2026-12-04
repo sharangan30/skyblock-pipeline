@@ -3,6 +3,8 @@ from datetime import datetime, timezone
 import sqlite3
 import sys 
 
+MIN_PRODUCTS = 2000
+
 def fetch_bazaar():
     url = "https://api.hypixel.net/skyblock/bazaar"
 
@@ -48,6 +50,9 @@ def is_crossed(bid_price, ask_price):
     else:
         return bid_price > ask_price
 
+def has_enough_products(data):
+    return len(data) > MIN_PRODUCTS
+
 def count_crossed(rows):
     # Change these if we ever reorder the columns
     BID = 2
@@ -71,6 +76,9 @@ def make_row(product, data, fetched_at):
 def collect_once():
     products = fetch_bazaar()
     if products is None:
+            sys.exit(1)
+    if not has_enough_products(products):
+        print(f"Error: collected only {len(products)} expected {MIN_PRODUCTS} exiting...")
         sys.exit(1)
     
     fetched_at = datetime.now(timezone.utc).isoformat()
