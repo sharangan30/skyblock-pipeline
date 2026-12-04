@@ -42,6 +42,22 @@ def best_bid_ask(product, data):
 
     return best_bid, best_ask
 
+def is_crossed(bid_price, ask_price):
+    if bid_price is None or ask_price is None:
+        return False
+    else:
+        return bid_price > ask_price
+
+def count_crossed(rows):
+    # Change these if we ever reorder the columns
+    BID = 2
+    ASK = 3
+    count = 0
+    for info in rows:
+        if is_crossed(info[BID], info[ASK]):
+            count += 1
+    return count
+
 def make_row(product, data, fetched_at):
     status = data[product]["quick_status"]
     bid_price, ask_price = best_bid_ask(product, data)
@@ -71,11 +87,12 @@ def collect_once():
     cur.executemany("INSERT INTO bazaar VALUES (?, ?, ?, ?, ?, ?, ?, ?)", rows)
     con.commit()
     con.close()
-        
+
+    print(f"crossed: {count_crossed(rows)} of {len(rows)}") 
+
 if __name__ == "__main__":
     collect_once()
     con = sqlite3.connect("bazaar.db")
     cur = con.cursor()
-    cur.execute("SELECT COUNT(*) FROM bazaar")
     print(cur.fetchone())
     con.close()
